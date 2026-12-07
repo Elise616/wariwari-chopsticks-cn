@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="长按掰开一次性木筷，左右微调力道挑战50:50完美平分，连续掰开七双不同材质的筷子！" />
+  <meta property="og:title" content="掰掰一次性筷 - 挑战50:50完美掰开七双筷子" />
+  <meta property="og:description" content="超解压的3D掰筷子小游戏，支持ASMR木质音效与手机震动反馈，试试你能掰到第几双！" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>掰掰一次性筷 - 挑战50:50完美掰开七双筷子</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=3" />
+</head>
+<body>
+  <canvas id="gl" aria-label="桌上的木质一次性筷子"></canvas>
+  <canvas id="fx"></canvas>
+  <div id="flash"></div>
+
+  <div id="app">
+    <aside id="sleeve" aria-label="当前筷子签">
+      <span class="bar top"></span>
+      <span class="sleeve-tag">请用筷</span>
+      <span id="sleeve-ord" class="sleeve-ord">第一双</span>
+      <span id="sleeve-name" class="sleeve-name">便利店一次性筷</span>
+      <span class="bar bot"></span>
+    </aside>
+
+    <div id="timer" aria-live="polite">
+      <span id="timer-stage" class="t-stage">1/7</span>
+      <span id="timer-sec" class="t-sec">0.0秒</span>
+    </div>
+
+    <button id="mute" type="button" aria-label="关闭音效" aria-pressed="false" title="开关音效">
+      <svg class="icon-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+        <path class="wave1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path class="wave2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        <line class="mute-x1" x1="16" y1="9" x2="22" y2="15"></line>
+        <line class="mute-x2" x1="22" y1="9" x2="16" y2="15"></line>
+      </svg>
+    </button>
+
+    <div id="hint" class="mouse">
+      <div class="pad l" aria-hidden="true"><span>←</span></div>
+      <div class="hint-text">
+        <div>长按 向上掰开</div>
+        <div>左右拖动 控力微调</div>
+      </div>
+      <div class="pad r" aria-hidden="true"><span>→</span></div>
+    </div>
+
+    <div id="sfx" aria-hidden="true"></div>
+
+    <section id="result" aria-live="polite">
+      <div id="head">
+        <div id="cap"></div>
+        <div id="ratio"></div>
+        <div id="recN"></div>
+        <div id="recT"></div>
+        <div id="recF"></div>
+      </div>
+
+      <div id="bottom">
+        <div id="meta">
+          <div id="new-best" class="nw">破纪录啦！</div>
+          <div class="st">
+            <div class="st-col">
+              <div class="st-lbl">历史最佳</div>
+              <div id="stat-best" class="st-val">0/7 0.0秒</div>
+            </div>
+            <div class="st-sep"></div>
+            <div class="st-col">
+              <div class="st-lbl">最高精度</div>
+              <div id="stat-acc" class="st-val">-</div>
+            </div>
+            <div class="st-sep"></div>
+            <div class="st-col">
+              <div class="st-lbl">累计掰筷</div>
+              <div id="stat-total" class="st-val">0双</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="btns">
+          <button id="again" class="b sub" type="button">再来一局</button>
+          <button id="shareBtn" class="b" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+              <polyline points="16 6 12 2 8 6"></polyline>
+              <line x1="12" y1="2" x2="12" y2="15"></line>
+            </svg>
+            <span>生成战绩图</span>
+          </button>
+        </div>
+
+        <footer class="credit">
+          <span>木质裂纹 · 建议开启声音体验更佳</span>
+        </footer>
+      </div>
+    </section>
+
+    <div id="viewer" role="dialog" aria-modal="true" aria-label="分享战绩图">
+      <div class="viewer-card">
+        <img id="vimg" alt="战绩分享图" />
+        <div class="viewer-actions">
+          <button id="saveImg" class="vlink" type="button">保存图片</button>
+          <button id="copyImg" class="vlink" type="button">复制图片</button>
+        </div>
+        <div id="copyToast" class="copy-toast" aria-live="polite"></div>
+        <button id="vclose" class="vclose" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__threeLoadPromise = new Promise((resolve, reject) => {
+      function loadScript(src, onErr) {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = false;
+        s.onload = () => resolve(window.THREE);
+        s.onerror = onErr;
+        document.head.appendChild(s);
+      }
+      loadScript(
+        'lib/three.min.js',
+        () => loadScript(
+          'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
+          () => loadScript('https://unpkg.com/three@0.160.0/build/three.min.js', () => reject(new Error('Three.js failed to load')))
+        )
+      );
+    });
+  </script>
+  <script src="js/stages.js?v=3"></script>
+  <script src="js/audio.js?v=3"></script>
+  <script src="js/haptics.js?v=3"></script>
+  <script src="js/fx.js?v=3"></script>
+  <script src="js/chopstick3d.js?v=4"></script>
+  <script src="js/share.js?v=3"></script>
+  <script src="js/main.js?v=3"></script>
+</body>
+</html>
